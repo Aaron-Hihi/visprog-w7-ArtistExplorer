@@ -1,7 +1,7 @@
 package com.aaron.artistexplorer.data.dto
 
 data class Album(
-    val idAlbum: Int,
+    val idAlbum: String,
     val idArtist: String,
     val idLabel: String,
     val intLoved: String,

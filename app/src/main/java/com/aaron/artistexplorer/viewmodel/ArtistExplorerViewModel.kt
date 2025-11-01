@@ -16,10 +16,15 @@ class ArtistExplorerViewModel: ViewModel() {
     ========= GETTER SETTER =========
     ============================== */
     // Artist
+    private val artistName = "john_mayer"
     private val _artistState = MutableStateFlow<UiState<Artist>>(UiState.Loading)
     val artistState: StateFlow<UiState<Artist>> = _artistState
 
-    // Album
+    // Album list
+    private val _albumListState = MutableStateFlow<UiState<List<Album>>>(UiState.Loading)
+    val albumListState: StateFlow<UiState<List<Album>>> = _albumListState
+
+    // Album detail
     private val _albumDetailState = MutableStateFlow<UiState<Album>>(UiState.Loading)
     val albumDetailState: StateFlow<UiState<Album>> = _albumDetailState
 
@@ -30,7 +35,8 @@ class ArtistExplorerViewModel: ViewModel() {
     ============================== */
     private val artistExplorerContainer = ArtistExplorerContainer()
     init {
-        fetchArtist("john_mayer")
+        fetchArtist(artistName)
+        fetchAlbums(artistName)
     }
 
 
@@ -62,6 +68,32 @@ class ArtistExplorerViewModel: ViewModel() {
         }
     }
 
+    // Fetch albums from an artist
+    fun fetchAlbums(artistName: String) {
+        viewModelScope.launch {
+
+            // Loading
+            _albumListState.value = UiState.Loading
+            try {
+                // Init
+                val repository = artistExplorerContainer.artistExplorerServerRepository
+                val albums = repository.getAlbums(artistName)
+
+                // If album is found then show ui
+                if (albums.isNotEmpty()) {
+                    _albumListState.value = UiState.Success(albums)
+
+                // If album is not found then show error
+                } else {
+                    _albumListState.value = UiState.Error("No albums found.")
+                }
+            } catch (e: Exception) {
+                _albumListState.value = UiState.Error("Error fetching albums: ${e.message}")
+            }
+        }
+    }
+
+
     fun fetchAlbumDetail(albumId: Int?) {
         viewModelScope.launch {
             // Loading
@@ -69,7 +101,7 @@ class ArtistExplorerViewModel: ViewModel() {
             try {
                 // Init
                 val repository = artistExplorerContainer.artistExplorerServerRepository
-                val albums = repository.getAlbums(albumId)
+                val albums = repository.getAlbums(artistName = artistName)
 
                 // If album is found then show ui
                 if (albums.isNotEmpty()) {
@@ -86,7 +118,7 @@ class ArtistExplorerViewModel: ViewModel() {
 
                     _albumDetailState.value = UiState.Success(
                         Album(
-                            id = 0,
+                            id = album.id,
                             albumTitle = album.albumTitle,
                             albumCoverUrl = album.albumCoverUrl,
                             yearReleased = album.yearReleased,

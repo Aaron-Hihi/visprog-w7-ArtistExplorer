@@ -23,7 +23,7 @@ class ArtistExplorerRepository(
                 artistName = artistRaw.strArtist,
                 primaryGenre = artistRaw.strGenre,
                 artistThumbUrl = artistRaw.strArtistThumb,
-                albums = getAlbums(artistRaw.idArtist)
+                albums = getAlbums(artistRaw.strArtist)
             )
 
         } catch (e: Exception) {
@@ -33,19 +33,19 @@ class ArtistExplorerRepository(
     }
 
     // Get albums for an artist
-    suspend fun getAlbums(artistId: Int?): List<Album> =
+    suspend fun getAlbums(artistName: String): List<Album> =
         withContext(Dispatchers.IO) {
             try {
-                val response: ResponseAlbum = service.getAlbums(artistId)
+                val response: ResponseAlbum = service.getAlbums(artistName)
                 response.album.map { albumRaw ->
                     Album(
                         id = albumRaw.idAlbum,
-                        albumTitle = albumRaw.strAlbum,
-                        albumCoverUrl = albumRaw.strAlbumThumb,
+                        albumTitle = albumRaw.strAlbum ?: "",
+                        albumCoverUrl = albumRaw.strAlbumThumb ?: "",
                         yearReleased = albumRaw.intYearReleased.toIntOrNull() ?: 0,
-                        category = albumRaw.strGenre,
-                        description = albumRaw.strDescriptionEN,
-                        tracks = getTracks(albumRaw.idAlbum)
+                        category = albumRaw.strGenre ?: "",
+                        description = albumRaw.strDescriptionEN ?: "",
+                        tracks = getTracks(albumRaw.idAlbum) ?: emptyList()
                     )
                 }
             } catch (e: Exception) {
@@ -55,7 +55,7 @@ class ArtistExplorerRepository(
         }
 
     // Get tracks for an album
-    suspend fun getTracks(albumId: Int): List<Track> =
+    suspend fun getTracks(albumId: String): List<Track> =
         withContext(Dispatchers.IO) {
             try {
                 val response: ResponseTrack = service.getTracks(albumId)

@@ -18,21 +18,20 @@ interface ArtistExplorerService {
     // Get albums by artist ID
     @GET("searchalbum.php")
     suspend fun getAlbums(
-        @Query("i") artistId: Int?
+        @Query("s") artistName: String
     ): ResponseAlbum
 
     // Get album detail by album ID
     @GET("album.php")
     suspend fun getAlbum(
-        @Query("i") albumId: Int
+        @Query("m") albumId: Int
     ): ResponseAlbum
 
     // Get tracks by album ID
     @GET("track.php")
     suspend fun getTracks(
-        @Query("m") albumId: Int
+        @Query("m") albumId: String
     ): ResponseTrack
-
 }
 
 

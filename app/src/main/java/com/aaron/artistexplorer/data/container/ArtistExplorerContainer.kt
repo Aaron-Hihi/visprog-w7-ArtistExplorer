@@ -8,7 +8,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 class ArtistExplorerContainer {
 
     companion object {
-        val BASE_URL = "https://api.openweathermap.org/data/2.5/"
+        val BASE_URL = "https://theaudiodb.com/api/v1/json/2/"
     }
 
     private val retrofit = Retrofit.Builder()
